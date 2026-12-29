@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="index.css?v=4">
+  <link rel="stylesheet" href="index.css?v=5">
   <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
@@ -116,19 +116,23 @@
         <!-- Vista previa animada de una reserva en Golden Booking -->
         <a class="booking-card spotlight" href="#golden-booking" aria-label="Ver el proyecto Golden Booking">
           <div class="bc-head">
-            <strong>Cancha de fútbol 5</strong>
-            <span class="pill">Golden Booking</span>
+            <img class="bc-logo" src="assets/golden-booking.png" alt="" width="40" height="36">
+            <div class="bc-title">
+              <strong>Cancha de fútbol 5</strong>
+              <span class="bc-sub">Sábado 10 de enero</span>
+            </div>
+            <span class="pill pill-gold">Golden Booking</span>
           </div>
-          <p class="bc-sub">Elige un horario · Sábado</p>
           <div class="bc-slots" aria-hidden="true">
-            <span class="slot taken">08:00</span>
-            <span class="slot">10:00</span>
-            <span class="slot picked">14:00</span>
-            <span class="slot">16:00</span>
-            <span class="slot taken">18:00</span>
-            <span class="slot">20:00</span>
+            <span class="slot taken">8:00 a. m.</span>
+            <span class="slot">10:00 a. m.</span>
+            <span class="slot picked">2:00 p. m.<svg class="bc-cursor" viewBox="0 0 24 24"><path d="M5 3l14 8-6.5 1.5L10 19z" fill="#0f172a" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
+            <span class="slot">4:00 p. m.</span>
+            <span class="slot taken">6:00 p. m.</span>
+            <span class="slot">8:00 p. m.</span>
           </div>
-          <div class="bc-toast"><span class="bc-msgs"><span class="msg-wait">Selecciona un horario libre</span><span class="msg-sent">Reserva enviada · pendiente de aprobación</span></span><span class="bc-dot" aria-hidden="true"></span></div>
+          <div class="bc-toast"><span class="bc-msgs"><span class="msg-wait">Selecciona un horario libre</span><span class="msg-sent">Reserva enviada · 2:00 p. m. · pendiente de aprobación</span></span><span class="bc-dot" aria-hidden="true"></span></div>
+          <span class="bc-progress" aria-hidden="true"></span>
         </a>
       </div>
     </section>
@@ -155,8 +159,8 @@
         <!-- Golden Booking -->
         <article class="featured spotlight reveal" id="golden-booking">
           <div class="featured-info">
-            <span class="pill">Reservas · Full Stack</span>
-            <h3>Golden Booking</h3>
+            <span class="pill pill-gold">Reservas · Full Stack</span>
+            <h3 class="project-title"><img class="project-logo project-logo-img" src="assets/golden-booking.png" alt="" width="44" height="40">Golden Booking</h3>
             <p class="featured-desc">
               Plataforma de reservas para un club: canchas deportivas por horas y habitaciones por noches.
               Los clientes reservan y siguen el estado de su solicitud; el administrador aprueba,
@@ -181,16 +185,25 @@
           </div>
 
           <div class="dashboard" aria-hidden="true">
-            <p class="db-label">Panel de administración</p>
-            <strong class="db-title">Reservas del mes</strong>
-            <div class="db-bars">
-              <span style="--h: 40%"></span>
-              <span style="--h: 65%"></span>
-              <span style="--h: 52%"></span>
-              <span style="--h: 85%" class="hi"></span>
-              <span style="--h: 70%"></span>
+            <div class="db-head">
+              <img src="assets/golden-booking.png" alt="" width="34" height="31">
+              <div>
+                <p class="db-label">Panel de administración</p>
+                <strong class="db-title">Reservas del mes</strong>
+              </div>
+              <span class="db-live"><span></span>En vivo</span>
             </div>
+            <div class="db-bars" id="dbBars">
+              <div><span class="b-gold" style="--s:.45"></span><span class="b-blue" style="--s:.3"></span><span class="b-green" style="--s:.2"></span><em>Sem 1</em></div>
+              <div><span class="b-gold" style="--s:.7"></span><span class="b-blue" style="--s:.45"></span><span class="b-green" style="--s:.3"></span><em>Sem 2</em></div>
+              <div><span class="b-gold" style="--s:.55"></span><span class="b-blue" style="--s:.6"></span><span class="b-green" style="--s:.25"></span><em>Sem 3</em></div>
+              <div><span class="b-gold" style="--s:.9"></span><span class="b-blue" style="--s:.5"></span><span class="b-green" style="--s:.4"></span><em>Sem 4</em></div>
+            </div>
+            <ul class="db-legend">
+              <li><i class="b-gold"></i>Canchas</li><li><i class="b-blue"></i>Habitaciones</li><li><i class="b-green"></i>Eventos</li>
+            </ul>
             <div class="db-cards">
+              <div><span>Reservas</span><strong id="dbTotal">128</strong></div>
               <div><span>Estado</span><strong class="ok">Aprobada</strong></div>
               <div><span>Exportar</span><strong>Excel · PDF</strong></div>
             </div>
@@ -201,8 +214,8 @@
         <article class="featured featured-pos spotlight reveal" id="mercaya">
           <div class="featured-info">
             <span class="pill">Punto de venta · Full Stack</span>
-            <h3 class="mercaya-title">
-              <svg class="mercaya-logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="mgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="url(#mgrad)"/><path d="M24 24v-4a8 8 0 0 1 16 0v4" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M15 24h34l-2.6 23.6a4.5 4.5 0 0 1-4.5 4H22.1a4.5 4.5 0 0 1-4.5-4z" fill="#fff"/><path d="M24.5 45V32l7.5 7.5 7.5-7.5v13" fill="none" stroke="#1d4ed8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <h3 class="project-title">
+              <svg class="project-logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="mgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="url(#mgrad)"/><path d="M24 24v-4a8 8 0 0 1 16 0v4" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M15 24h34l-2.6 23.6a4.5 4.5 0 0 1-4.5 4H22.1a4.5 4.5 0 0 1-4.5-4z" fill="#fff"/><path d="M24.5 45V32l7.5 7.5 7.5-7.5v13" fill="none" stroke="#1d4ed8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
               MercaYa
             </h3>
             <p class="featured-desc">
@@ -240,10 +253,10 @@
                 <form class="pos-scan" id="posScan" autocomplete="off">
                   <label for="posCode" class="visually-hidden">Código de barras</label>
                   <span class="scan-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8"/></svg></span>
-                  <input id="posCode" inputmode="numeric" placeholder="Escribe un código (ej. 3*101)">
+                  <input id="posCode" inputmode="numeric" placeholder="Escribe un código (ej. 2*102)">
                   <span class="scan-laser" aria-hidden="true"></span>
                 </form>
-                <p class="pos-hint" id="posHint" aria-live="polite">Toca un producto o escribe su código y presiona Enter.</p>
+                <p class="pos-hint" id="posHint" aria-live="polite">Toca un producto o escribe su código (101 a 103) y presiona Enter.</p>
                 <div class="pos-products" id="posProducts"></div>
               </div>
 
@@ -375,7 +388,7 @@
           </ul>
         </div>
 
-        <form class="contact-form reveal" id="contactForm" action="https://formsubmit.co/andresvarg150@gmail.com" method="POST" novalidate>
+        <form class="contact-form reveal" id="contactForm" action="https://formsubmit.co/fed29c1534e9428e7dfeeea4ea0a6179" method="POST" novalidate>
           <input type="hidden" name="_subject" value="Nuevo mensaje desde el portafolio">
           <input type="hidden" name="_template" value="table">
           <input type="hidden" name="_captcha" value="false">
@@ -427,6 +440,6 @@
     </div>
   </footer>
 
-  <script src="index.js?v=4"></script>
+  <script src="index.js?v=5"></script>
 </body>
 </html>

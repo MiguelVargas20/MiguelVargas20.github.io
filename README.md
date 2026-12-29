@@ -22,8 +22,8 @@ HTML5, CSS3 y JavaScript sin frameworks ni dependencias. Diseño responsive (PC 
 - Las secciones aparecen al hacer scroll (`IntersectionObserver`) con escalonado (`sibling-index()` y respaldo en JavaScript).
 - Si el sistema pide **reducir movimiento**, la página se muestra completa y quieta.
 - El botón **Pausar animaciones** detiene las animaciones continuas.
-- Los logos de tecnologías vienen de [Simple Icons](https://simpleicons.org) (CC0) y están incrustados en `index.html`; el logo del SENA está en `assets/sena.png`.
-- Al cambiar `index.css` o `index.js`, sube la versión en `index.html` (`?v=4` → `?v=5`) para que los navegadores no usen la copia vieja.
+- Los logos de tecnologías vienen de [Simple Icons](https://simpleicons.org) (CC0) y están incrustados en `index.html`; los logos del SENA y de Golden Booking están en `assets/`.
+- Al cambiar `index.css` o `index.js`, sube la versión en `index.html` (`?v=5` → `?v=6`) para que los navegadores no usen la copia vieja.
 
 ## Formulario de contacto
 
