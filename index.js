@@ -106,6 +106,235 @@ reducedMotion.addEventListener("change", syncMotionToggle);
 syncMotionToggle();
 
 
+// ===== LOGOS DE HABILIDADES: ORDEN DE APARICIÓN =====
+document.querySelectorAll(".tech-list").forEach(list => {
+  [...list.children].forEach((li, i) => li.style.setProperty("--i", i));
+});
+
+
+// ===== LUZ QUE SIGUE AL CURSOR EN LAS TARJETAS =====
+if (window.matchMedia("(hover: hover)").matches) {
+  document.querySelectorAll(".spotlight").forEach(card => {
+    let frame = 0;
+    card.addEventListener("pointermove", (e) => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        card.style.setProperty("--my", `${e.clientY - r.top}px`);
+        frame = 0;
+      });
+    });
+  });
+}
+
+
+// ===== DEMO DE MERCAYA (PUNTO DE VENTA SIMULADO) =====
+const pos = document.getElementById("mercaya-demo");
+if (pos) {
+  // Productos de ejemplo. Precios en COP con IVA incluido, como en MercaYa.
+  const PRODUCTS = [
+    { code: "101", name: "Gaseosa cola 400 ml",  price: 2500,  iva: 19, color: "#dc2626", tag: "GC" },
+    { code: "102", name: "Arroz blanco 500 g",   price: 3200,  iva: 0,  color: "#0891b2", tag: "AR" },
+    { code: "103", name: "Leche entera 1 L",     price: 4800,  iva: 0,  color: "#2563eb", tag: "LE" },
+    { code: "104", name: "Pan tajado 450 g",     price: 6500,  iva: 5,  color: "#d97706", tag: "PT" },
+    { code: "105", name: "Huevos AA x 6",        price: 5400,  iva: 0,  color: "#ca8a04", tag: "HU" },
+    { code: "106", name: "Café molido 250 g",    price: 9900,  iva: 5,  color: "#78350f", tag: "CF" },
+    { code: "107", name: "Jabón de barra x 3",   price: 7200,  iva: 19, color: "#7c3aed", tag: "JB" },
+    { code: "108", name: "Papas fritas 110 g",   price: 4300,  iva: 19, color: "#ea580c", tag: "PF" },
+  ];
+  const money = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
+  const fmt = (n) => money.format(Math.round(n));
+  const $ = (id) => document.getElementById(id);
+
+  const el = {
+    scan: $("posScan"), code: $("posCode"), hint: $("posHint"), products: $("posProducts"),
+    cart: $("posCart"), lines: $("posLines"), empty: $("posEmpty"),
+    base: $("posBase"), iva: $("posIva"), total: $("posTotal"), pay: $("posPay"), clear: $("posClear"),
+    checkout: $("posCheckout"), back: $("posBack"), due: $("posDue"), cash: $("posCash"),
+    quick: $("posQuick"), change: $("posChange"), confirm: $("posConfirm"),
+    ticketWrap: $("posTicketWrap"), ticket: $("posTicket"), again: $("posNew"),
+  };
+
+  let cart = [];      // [{ product, qty }]
+  let saleNumber = 1;
+
+  const bump = (node) => { node.classList.remove("bump"); void node.offsetWidth; node.classList.add("bump"); };
+
+  function setHint(text, isError = false) {
+    el.hint.textContent = text;
+    el.hint.classList.toggle("error", isError);
+    el.scan.classList.toggle("error", isError);
+    if (isError) setTimeout(() => el.scan.classList.remove("error"), 450);
+  }
+
+  function totals() {
+    let total = 0, base = 0;
+    cart.forEach(({ product, qty }) => {
+      const line = product.price * qty;
+      total += line;
+      base += line / (1 + product.iva / 100);
+    });
+    return { total, base, iva: total - base };
+  }
+
+  function render(newCode) {
+    el.lines.innerHTML = "";
+    cart.forEach(({ product, qty }) => {
+      const li = document.createElement("li");
+      li.className = "pos-line" + (product.code === newCode ? " new" : "");
+      li.innerHTML = `
+        <span class="pl-name"></span>
+        <span class="pl-total">${fmt(product.price * qty)}</span>
+        <span class="pl-qty">
+          <button type="button" data-act="minus" aria-label="Quitar una unidad">−</button>
+          <output aria-label="Cantidad">${qty}</output>
+          <button type="button" data-act="plus" aria-label="Agregar una unidad">+</button>
+        </span>
+        <span class="pl-unit">${fmt(product.price)} c/u${product.iva ? ` · IVA ${product.iva}%` : " · Exento"}</span>`;
+      li.querySelector(".pl-name").textContent = product.name;
+      li.querySelector('[data-act="minus"]').addEventListener("click", () => changeQty(product.code, -1));
+      li.querySelector('[data-act="plus"]').addEventListener("click", () => changeQty(product.code, 1));
+      el.lines.appendChild(li);
+      if (product.code === newCode) li.scrollIntoView({ block: "nearest" });
+    });
+    const t = totals();
+    el.base.textContent = fmt(t.base);
+    el.iva.textContent = fmt(t.iva);
+    el.total.textContent = fmt(t.total);
+    el.empty.hidden = cart.length > 0;
+    el.pay.disabled = cart.length === 0;
+    el.pay.textContent = cart.length ? `Cobrar ${fmt(t.total)}` : "Cobrar";
+    if (newCode) bump(el.total);
+  }
+
+  function add(code, qty = 1) {
+    const product = PRODUCTS.find(p => p.code === code);
+    if (!product) { setHint(`El código ${code} no existe. Prueba con 101 a 108.`, true); return; }
+    const line = cart.find(l => l.product.code === code);
+    if (line) line.qty += qty; else cart.push({ product, qty });
+    render(code);
+    setHint(`${qty > 1 ? qty + " × " : ""}${product.name} agregado · Total ${fmt(totals().total)}`);
+  }
+
+  function changeQty(code, delta) {
+    const line = cart.find(l => l.product.code === code);
+    if (!line) return;
+    line.qty += delta;
+    if (line.qty <= 0) cart = cart.filter(l => l !== line);
+    render();
+  }
+
+  function show(panel) {
+    [el.cart, el.checkout, el.ticketWrap].forEach(p => { p.hidden = p !== panel; });
+  }
+
+  // Botones de productos
+  PRODUCTS.forEach(p => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "pos-product";
+    b.innerHTML = `<span class="pp-swatch" style="background:${p.color}" aria-hidden="true">${p.tag}</span>
+      <span class="pp-name"></span><span class="pp-meta">${fmt(p.price)} · cód. ${p.code}</span>`;
+    b.querySelector(".pp-name").textContent = p.name;
+    b.addEventListener("click", () => { add(p.code); if (!el.cart.hidden) return; show(el.cart); });
+    el.products.appendChild(b);
+  });
+
+  // Lector: "101" agrega uno, "3*101" agrega tres
+  el.scan.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const raw = el.code.value.trim();
+    if (!raw) { if (cart.length) openCheckout(); return; }
+    const m = raw.match(/^(\d+)\s*\*\s*(\d+)$/);
+    const qty = m ? Math.min(parseInt(m[1], 10), 99) : 1;
+    const code = m ? m[2] : raw;
+    if (!/^\d+$/.test(code) || qty < 1) { setHint("Escribe un código numérico, por ejemplo 104 o 2*104.", true); return; }
+    show(el.cart);
+    add(code, qty);
+    el.code.value = "";
+  });
+
+  el.clear.addEventListener("click", () => { cart = []; render(); setHint("Venta vaciada."); });
+
+  // Cobro
+  const parseCash = () => parseInt(el.cash.value.replace(/\D/g, ""), 10) || 0;
+
+  function updateChange() {
+    const { total } = totals();
+    const cash = parseCash();
+    const diff = cash - total;
+    el.change.parentElement.classList.toggle("short", diff < 0);
+    el.change.parentElement.firstChild.textContent = diff < 0 ? "Faltan " : "Vueltas ";
+    el.change.textContent = fmt(Math.abs(diff));
+    el.confirm.disabled = cash < total;
+  }
+
+  function openCheckout() {
+    const { total } = totals();
+    el.due.textContent = fmt(total);
+    el.cash.value = "";
+    el.quick.innerHTML = "";
+    const options = [total, ...[10000, 20000, 50000, 100000].filter(v => v > total)].slice(0, 4);
+    options.forEach((v, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = i === 0 ? `Exacto ${fmt(v)}` : fmt(v);
+      b.addEventListener("click", () => { el.cash.value = fmt(v); updateChange(); });
+      el.quick.appendChild(b);
+    });
+    updateChange();
+    show(el.checkout);
+    el.cash.focus({ preventScroll: true });
+  }
+
+  el.pay.addEventListener("click", openCheckout);
+  el.back.addEventListener("click", () => show(el.cart));
+  el.cash.addEventListener("input", () => {
+    const n = parseCash();
+    el.cash.value = n ? fmt(n) : "";
+    updateChange();
+  });
+
+  el.confirm.addEventListener("click", () => {
+    const t = totals();
+    const cash = parseCash();
+    const now = new Date();
+    const rows = cart.map(({ product, qty }) => `
+      <div class="tk-row"><span>${qty} x ${escapeHtml(product.name)}</span><span>${fmt(product.price * qty)}</span></div>`).join("");
+    el.ticket.innerHTML = `
+      <h4>MERCAYA</h4>
+      <p class="tk-center">Tienda de ejemplo · Bogotá</p>
+      <p class="tk-center">Venta N.º ${String(saleNumber).padStart(5, "0")} · ${now.toLocaleDateString("es-CO")} ${now.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}</p>
+      <div class="tk-sep"></div>
+      ${rows}
+      <div class="tk-sep"></div>
+      <div class="tk-row"><span>Subtotal</span><span>${fmt(t.base)}</span></div>
+      <div class="tk-row"><span>IVA</span><span>${fmt(t.iva)}</span></div>
+      <div class="tk-row tk-big"><span>TOTAL</span><span>${fmt(t.total)}</span></div>
+      <div class="tk-row"><span>Efectivo</span><span>${fmt(cash)}</span></div>
+      <div class="tk-row tk-big"><span>Cambio</span><span>${fmt(cash - t.total)}</span></div>
+      <p class="tk-ok">✓ Venta registrada</p>`;
+    saleNumber += 1;
+    show(el.ticketWrap);
+  });
+
+  el.again.addEventListener("click", () => {
+    cart = [];
+    render();
+    setHint("Nueva venta lista. Toca un producto o escribe su código.");
+    show(el.cart);
+    el.code.focus({ preventScroll: true });
+  });
+
+  render();
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
+
+
 // ===== AÑO DEL PIE DE PÁGINA =====
 document.getElementById("year").textContent = new Date().getFullYear();
 
@@ -151,6 +380,11 @@ function mailtoLink() {
   return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
+// Envío sin JavaScript: FormSubmit vuelve a la página con ?enviado=1
+if (new URLSearchParams(location.search).has("enviado")) {
+  setStatus("¡Gracias! Tu mensaje fue enviado. Te responderé pronto.", "ok");
+}
+
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
 
@@ -190,8 +424,13 @@ form.addEventListener("submit", async (e) => {
     form.reset();
     setStatus("¡Gracias! Tu mensaje fue enviado. Te responderé pronto.", "ok");
   } catch (err) {
+    const reason = String(err && err.message || "");
+    const needsActivation = /activat/i.test(reason);
+    console.warn("FormSubmit:", reason);
     setStatus(
-      `No se pudo enviar el mensaje. Puedes escribirme directamente a ` +
+      (needsActivation
+        ? `El formulario aún no está activado. Mientras tanto, escríbeme a `
+        : `No se pudo enviar el mensaje${reason && reason !== "Error de envío" ? ` (${escapeHtml(reason)})` : ""}. Puedes escribirme directamente a `) +
       `<a href="${mailtoLink()}">${CONTACT_EMAIL}</a>.`,
       "error"
     );
