@@ -8,7 +8,8 @@
 const CONTACT_EMAIL = "andresvarg150@gmail.com";
 // FormSubmit reenvía el formulario al correo. La primera vez envía un
 // correo de activación a esa dirección que hay que confirmar.
-const FORM_ENDPOINT = `https://formsubmit.co/ajax/${CONTACT_EMAIL}`;
+// Código que FormSubmit asignó al formulario (oculta el correo a los bots)
+const FORM_ENDPOINT = "https://formsubmit.co/ajax/fed29c1534e9428e7dfeeea4ea0a6179";
 
 
 // ===== MENÚ MÓVIL =====
@@ -134,14 +135,9 @@ const pos = document.getElementById("mercaya-demo");
 if (pos) {
   // Productos de ejemplo. Precios en COP con IVA incluido, como en MercaYa.
   const PRODUCTS = [
-    { code: "101", name: "Gaseosa cola 400 ml",  price: 2500,  iva: 19, color: "#dc2626", tag: "GC" },
-    { code: "102", name: "Arroz blanco 500 g",   price: 3200,  iva: 0,  color: "#0891b2", tag: "AR" },
-    { code: "103", name: "Leche entera 1 L",     price: 4800,  iva: 0,  color: "#2563eb", tag: "LE" },
-    { code: "104", name: "Pan tajado 450 g",     price: 6500,  iva: 5,  color: "#d97706", tag: "PT" },
-    { code: "105", name: "Huevos AA x 6",        price: 5400,  iva: 0,  color: "#ca8a04", tag: "HU" },
-    { code: "106", name: "Café molido 250 g",    price: 9900,  iva: 5,  color: "#78350f", tag: "CF" },
-    { code: "107", name: "Jabón de barra x 3",   price: 7200,  iva: 19, color: "#7c3aed", tag: "JB" },
-    { code: "108", name: "Papas fritas 110 g",   price: 4300,  iva: 19, color: "#ea580c", tag: "PF" },
+    { code: "101", name: "Gaseosa cola 400 ml", price: 2500, iva: 19, color: "#dc2626", tag: "GC" },
+    { code: "102", name: "Leche entera 1 L",    price: 4800, iva: 0,  color: "#2563eb", tag: "LE" },
+    { code: "103", name: "Pan tajado 450 g",    price: 6500, iva: 5,  color: "#d97706", tag: "PT" },
   ];
   const money = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
   const fmt = (n) => money.format(Math.round(n));
@@ -210,7 +206,7 @@ if (pos) {
 
   function add(code, qty = 1) {
     const product = PRODUCTS.find(p => p.code === code);
-    if (!product) { setHint(`El código ${code} no existe. Prueba con 101 a 108.`, true); return; }
+    if (!product) { setHint(`El código ${code} no existe. Prueba con 101, 102 o 103.`, true); return; }
     const line = cart.find(l => l.product.code === code);
     if (line) line.qty += qty; else cart.push({ product, qty });
     render(code);
@@ -235,7 +231,7 @@ if (pos) {
     b.type = "button";
     b.className = "pos-product";
     b.innerHTML = `<span class="pp-swatch" style="background:${p.color}" aria-hidden="true">${p.tag}</span>
-      <span class="pp-name"></span><span class="pp-meta">${fmt(p.price)} · cód. ${p.code}</span>`;
+      <span class="pp-name"></span><span class="pp-meta">${fmt(p.price)} · cód. ${p.code}</span><span class="pp-add" aria-hidden="true">+</span>`;
     b.querySelector(".pp-name").textContent = p.name;
     b.addEventListener("click", () => { add(p.code); if (!el.cart.hidden) return; show(el.cart); });
     el.products.appendChild(b);
@@ -249,7 +245,7 @@ if (pos) {
     const m = raw.match(/^(\d+)\s*\*\s*(\d+)$/);
     const qty = m ? Math.min(parseInt(m[1], 10), 99) : 1;
     const code = m ? m[2] : raw;
-    if (!/^\d+$/.test(code) || qty < 1) { setHint("Escribe un código numérico, por ejemplo 104 o 2*104.", true); return; }
+    if (!/^\d+$/.test(code) || qty < 1) { setHint("Escribe un código numérico, por ejemplo 102 o 2*102.", true); return; }
     show(el.cart);
     add(code, qty);
     el.code.value = "";
@@ -300,6 +296,7 @@ if (pos) {
     const t = totals();
     const cash = parseCash();
     const now = new Date();
+    const cufe = Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, "0")).join("");
     const rows = cart.map(({ product, qty }) => `
       <div class="tk-row"><span>${qty} x ${escapeHtml(product.name)}</span><span>${fmt(product.price * qty)}</span></div>`).join("");
     el.ticket.innerHTML = `
@@ -314,6 +311,10 @@ if (pos) {
       <div class="tk-row tk-big"><span>TOTAL</span><span>${fmt(t.total)}</span></div>
       <div class="tk-row"><span>Efectivo</span><span>${fmt(cash)}</span></div>
       <div class="tk-row tk-big"><span>Cambio</span><span>${fmt(cash - t.total)}</span></div>
+      <div class="tk-fe">
+        ${fakeQr(cufe)}
+        <p><strong>Factura electrónica (ejemplo)</strong>CUFE: ${cufe.slice(0, 24)}…<br>Representación gráfica de ejemplo</p>
+      </div>
       <p class="tk-ok">✓ Venta registrada</p>`;
     saleNumber += 1;
     show(el.ticketWrap);
@@ -329,6 +330,42 @@ if (pos) {
 
   render();
 }
+
+// QR de ejemplo para el ticket (patrón aleatorio, no se puede escanear)
+function fakeQr(seed) {
+  const N = 25;
+  let x = parseInt(seed.slice(0, 8), 16) || 1;
+  const rnd = () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) / 4294967296; };
+  const inFinder = (r, c) => [[0, 0], [0, N - 7], [N - 7, 0]].some(([fr, fc]) => r >= fr - 1 && r <= fr + 7 && c >= fc - 1 && c <= fc + 7);
+  let cells = "";
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    if (!inFinder(r, c) && rnd() > 0.52) cells += `M${c} ${r}h1v1h-1z`;
+  }
+  const finder = ([fr, fc]) => `M${fc} ${fr}h7v7h-7zM${fc + 1} ${fr + 1}v5h5v-5zM${fc + 2} ${fr + 2}h3v3h-3z`;
+  const finders = [[0, 0], [0, N - 7], [N - 7, 0]].map(finder).join("");
+  return `<svg viewBox="-1 -1 ${N + 2} ${N + 2}" role="img" aria-label="Código QR de ejemplo"><rect x="-1" y="-1" width="${N + 2}" height="${N + 2}" fill="#fff"/><path d="${finders}" fill="#111827" fill-rule="evenodd"/><path d="${cells}" fill="#111827"/></svg>`;
+}
+
+
+// ===== PANEL DE GOLDEN BOOKING: BARRAS QUE CAMBIAN =====
+const dbBars = document.getElementById("dbBars");
+if (dbBars && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const bars = [...dbBars.querySelectorAll("span")];
+  const total = document.getElementById("dbTotal");
+  let visible = false;
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(dbBars);
+  setInterval(() => {
+    if (!visible || document.hidden || document.documentElement.classList.contains("motion-paused")) return;
+    let sum = 0;
+    bars.forEach(bar => {
+      const s = 0.2 + Math.random() * 0.78;
+      sum += s;
+      bar.style.setProperty("--s", s.toFixed(2));
+    });
+    if (total) total.textContent = Math.round(sum * 14);
+  }, 2600);
+}
+
 
 function escapeHtml(s) {
   return s.replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
