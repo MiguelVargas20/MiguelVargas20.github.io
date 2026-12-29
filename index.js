@@ -1,6 +1,6 @@
 /* =========================================
    Miguel Vargas — Portafolio
-   Menú móvil, sección activa y formulario de contacto.
+   Menú móvil, animaciones al hacer scroll y formulario de contacto.
    ========================================= */
 
 "use strict";
@@ -56,6 +56,54 @@ if ("IntersectionObserver" in window) {
 
   sections.forEach(section => observer.observe(section));
 }
+
+
+// ===== ENCABEZADO CON SOMBRA AL BAJAR =====
+const siteHeader = document.getElementById("siteHeader");
+const onScroll = () => siteHeader.classList.toggle("scrolled", window.scrollY > 8);
+window.addEventListener("scroll", onScroll, { passive: true });
+onScroll();
+
+
+// ===== APARICIÓN AL HACER SCROLL =====
+// El CSS oculta .reveal y los hijos de .stagger solo si hay animaciones;
+// aquí se les pone .in cuando entran en pantalla.
+const revealTargets = document.querySelectorAll(".reveal, .stagger");
+
+// Navegadores sin sibling-index(): el índice de cada hijo para el escalonado.
+if (!CSS.supports("animation-delay: calc(sibling-index() * 0.1s)")) {
+  document.querySelectorAll(".stagger").forEach(group => {
+    [...group.children].forEach((el, index) => el.style.setProperty("--sibling-index", index + 1));
+  });
+}
+
+if ("IntersectionObserver" in window) {
+  const revealObserver = new IntersectionObserver((entries, obs) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("in");
+      obs.unobserve(entry.target);
+    });
+  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
+
+  revealTargets.forEach(el => revealObserver.observe(el));
+} else {
+  revealTargets.forEach(el => el.classList.add("in"));
+}
+
+
+// ===== PAUSAR ANIMACIONES =====
+const motionToggle = document.getElementById("motionToggle");
+motionToggle.addEventListener("click", () => {
+  const paused = document.documentElement.classList.toggle("motion-paused");
+  motionToggle.textContent = paused ? "Reanudar animaciones" : "Pausar animaciones";
+});
+
+// Si el sistema pide reducir movimiento no hay nada que pausar.
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const syncMotionToggle = () => { motionToggle.hidden = reducedMotion.matches; };
+reducedMotion.addEventListener("change", syncMotionToggle);
+syncMotionToggle();
 
 
 // ===== AÑO DEL PIE DE PÁGINA =====

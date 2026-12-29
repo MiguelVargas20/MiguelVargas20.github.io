@@ -6,15 +6,23 @@ Portafolio profesional como **Desarrollador de Software Junior** (Java · Spring
 
 ## Contenido
 
-- **Sobre mí** — perfil y objetivo profesional.
+- **Inicio** — presentación y vista previa animada de Golden Booking.
 - **Formación académica** — Tecnólogo en Análisis y Desarrollo de Software (SENA) y Técnico en Programación de Software (SENA).
-- **Proyectos** — Golden Booking (full stack), Golden Booking Móvil, BiblioRed y Calculadora Móvil, con enlaces a su código.
+- **Proyectos** — Golden Booking (full stack, con demo en vivo), Golden Booking Móvil, BiblioRed y Calculadora Móvil, con enlaces a su código.
 - **Habilidades técnicas** — agrupadas por área.
 - **Contacto** — formulario funcional, correo, LinkedIn y GitHub.
 
 ## Tecnologías
 
-HTML5, CSS3 y JavaScript sin frameworks ni dependencias. Diseño responsive (PC y celular) con modo oscuro automático según el sistema.
+HTML5, CSS3 y JavaScript sin frameworks ni dependencias. Diseño responsive (PC y celular) en azul y blanco.
+
+### Animaciones
+
+- Solo animan `transform` y `opacity`, para que vayan fluidas en cualquier navegador.
+- Las secciones aparecen al hacer scroll (`IntersectionObserver`) con escalonado (`sibling-index()` y respaldo en JavaScript).
+- Si el sistema pide **reducir movimiento**, la página se muestra completa y quieta.
+- El botón **Pausar animaciones** detiene las animaciones continuas.
+- Al cambiar `index.css` o `index.js`, sube la versión en `index.html` (`?v=3` → `?v=4`) para que los navegadores no usen la copia vieja.
 
 ## Formulario de contacto
 
